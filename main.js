@@ -115,10 +115,10 @@ require([
     .when(function () {
       return districtLyr.when(function () {
         var query = districtLyr.createQuery();
-        query.outFields = ["pa_region"];     // only return this attribute
-        query.returnGeometry = false;        // skip the polygons
-        query.returnDistinctValues = true;   // one record per unique region
-        query.orderByFields = ["pa_region"];
+        query.outFields = ["pa_region"];// only return this attribute
+        query.returnGeometry = false;// skip the polygons
+        query.returnDistinctValues = true;// one record per unique region
+        query.orderByFields = ["pa_region"];//sorted results
         return districtLyr.queryFeatures(query);
       });
     })
@@ -149,18 +149,17 @@ require([
     });
     return uniqueValues;
   }
-
+  
   // query the districts in a region and populate the side panel
-  function updateListForRegion(region) {
-    const regionQuery = new Query({
-      where: "pa_region = '" + region + "'",
-      outFields: ["*"],
-      returnGeometry: true
-    });
+function updateListForRegion(region) {
+  const regionQuery = new Query({
+    where: "pa_region = '" + region + "'",
+    outFields: ["*"],
+    returnGeometry: true
+  });
 
   return districtLyr.queryFeatures(regionQuery).then(updateSidePanel);
-  }
-  
+}
   // set the definition expression on the districts layer to reflect the selection of the user
   function setDistrictsDefinitionExpression(newValue) {
     districtLyr.definitionExpression = "pa_region = '" + newValue + "'";
@@ -188,19 +187,16 @@ require([
       var option = document.createElement("option");
       option.text = value;
       regionSelect.add(option);
-      return updateListForRegion(regionSelect.value);
-    });
-
-    setDistrictsDefinitionExpression(regionSelect.value);
-    return updateListForRegion(regionSelect.value);
+    }); 
+          setDistrictsDefinitionExpression(regionSelect.value);
+  return updateListForRegion(regionSelect.value);
   }
-  
+
   //create an empty array to hold graphics results
     var graphics = [];
   
   //function to display query results in side panel list
   function updateSidePanel(results) {
-    graphics = [];
     const fragment = document.createDocumentFragment();
 
     results.features.forEach(function (district, index) {
@@ -255,11 +251,14 @@ require([
     //update definition expression on districts layer
     setDistrictsDefinitionExpression(region);
     return updateListForRegion(region);
- }
+  }
 
   //when region is selected in dropdown, update district query and side panel
   regionSelect.addEventListener("change", showDistricts);
 
+  //add dropdown selector div to map view
+  view.ui.add("optionsDiv", "top-left");
+});
   //add dropdown selector div to map view
   view.ui.add("optionsDiv", "top-left");
 });
