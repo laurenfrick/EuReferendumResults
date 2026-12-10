@@ -160,105 +160,104 @@ function updateListForRegion(region) {
 
   return districtLyr.queryFeatures(regionQuery).then(updateSidePanel);
 }
-  // set the definition expression on the districts layer to reflect the selection of the user
-  function setDistrictsDefinitionExpression(newValue) {
-    districtLyr.definitionExpression = "pa_region = '" + newValue + "'";
 
-    return queryForDistrictGeometries();
-  }
+// set the definition expression on the districts layer to reflect the selection of the user
+function setDistrictsDefinitionExpression(newValue) {
+  districtLyr.definitionExpression = "pa_region = '" + newValue + "'";
 
-  // Get all the geometries of the districts layer the createQuery() method creates a query object that respects the definitionExpression of the layer
-  function queryForDistrictGeometries() {
-    var districtQuery = districtLyr.createQuery();
+  return queryForDistrictGeometries();
+}
 
-    return districtLyr.queryFeatures(districtQuery).then(function (response) {
-      var districtGeometries = response.features.map(function (feature) {
-        return feature.geometry;
+// Get all the geometries of the districts layer the createQuery() method creates a query object that respects the definitionExpression of the layer
+function queryForDistrictGeometries() {
+  var districtQuery = districtLyr.createQuery();
+
+  return districtLyr.queryFeatures(districtQuery).then(function (response) {
+    var districtGeometries = response.features.map(function (feature) {
+      return feature.geometry;
       });
       view.goTo(districtGeometries);
       return districtGeometries;
-    });
-  }
+  });
+}
   
-  // Add the unique values to the region select element. This will allow the user to filter districts by region.
-  function addToSelect(values) {
-    values.sort();
-    values.forEach(function (value) {
-      var option = document.createElement("option");
-      option.text = value;
-      regionSelect.add(option);
-    }); 
-          setDistrictsDefinitionExpression(regionSelect.value);
+// Add the unique values to the region select element. This will allow the user to filter districts by region.
+function addToSelect(values) {
+  values.sort();
+  values.forEach(function (value) {
+    var option = document.createElement("option");
+    option.text = value;
+    regionSelect.add(option);
+  }); 
+  
+  setDistrictsDefinitionExpression(regionSelect.value);
   return updateListForRegion(regionSelect.value);
-  }
+}
 
-  //create an empty array to hold graphics results
-    var graphics = [];
+//create an empty array to hold graphics results
+var graphics = [];
   
-  //function to display query results in side panel list
-  function updateSidePanel(results) {
-    const fragment = document.createDocumentFragment();
+//function to display query results in side panel list
+function updateSidePanel(results) {
+  const fragment = document.createDocumentFragment();
 
-    results.features.forEach(function (district, index) {
-      district.popupTemplate = template;
+  results.features.forEach(function (district, index) {
+    district.popupTemplate = template;
       
-      //add query results to empty array
-      graphics.push(district);
+    //add query results to empty array
+    graphics.push(district);
 
-      const attributes = district.attributes;
-      const name =
-        attributes.votingAreaName +
-        " Result: " +
-        attributes.winningAnswerText;
-      const li = document.createElement("li");
+    const attributes = district.attributes;
+    const name =
+      attributes.votingAreaName +
+      " Result: " +
+      attributes.winningAnswerText;
+    const li = document.createElement("li");
 
-      li.classList.add("panel-result");
-      li.tabIndex = 0;
-      li.setAttribute("data-result-id", index);
-      li.textContent = name;
+    li.classList.add("panel-result");
+    li.tabIndex = 0;
+    li.setAttribute("data-result-id", index);
+    li.textContent = name;
 
-      fragment.appendChild(li);
+    fragment.appendChild(li);
+  });
+
+  listNode.innerHTML = "";
+  listNode.appendChild(fragment);
+}
+
+//when user clicks on list, display popup for feature
+listNode.addEventListener("click", onListClickHandler);
+function onListClickHandler(event) {
+  const target = event.target;
+  const resultId = target.getAttribute("data-result-id");
+
+  const result = resultId && graphics && graphics[parseInt(resultId, 10)];
+
+  if (result) {
+    view.goTo(result.geometry.extent.expand(2));
+    view.popup.open({
+      features: [result],
+      location: result.geometry.centroid
     });
-
-    listNode.innerHTML = "";
-    listNode.appendChild(fragment);
   }
+}
 
-  //when user clicks on list, display popup for feature
-  listNode.addEventListener("click", onListClickHandler);
-  function onListClickHandler(event) {
-    const target = event.target;
-    const resultId = target.getAttribute("data-result-id");
+function showDistricts(event) {
+  //if there is a popup open, close it
+  view.popup.close();
 
-    const result = resultId && graphics && graphics[parseInt(resultId, 10)];
+  // retrieve the region selected in the dropdown
+  const region = event.target.value;
 
-    if (result) {
-      view.goTo(result.geometry.extent.expand(2));
-      view.popup.open({
-        features: [result],
-        location: result.geometry.centroid
-      });
-    }
-  }
+  //update definition expression on districts layer
+  setDistrictsDefinitionExpression(region);
+  return updateListForRegion(region);
+}
 
-  function showDistricts(event) {
-    //if there is a popup open, close it
-    view.popup.close();
+//when region is selected in dropdown, update district query and side panel
+regionSelect.addEventListener("change", showDistricts);
 
-    // retrieve the region selected in the dropdown
-    const region = event.target.value;
-
-    //update definition expression on districts layer
-    setDistrictsDefinitionExpression(region);
-    return updateListForRegion(region);
-  }
-
-  //when region is selected in dropdown, update district query and side panel
-  regionSelect.addEventListener("change", showDistricts);
-
-  //add dropdown selector div to map view
-  view.ui.add("optionsDiv", "top-left");
-});
-  //add dropdown selector div to map view
-  view.ui.add("optionsDiv", "top-left");
+//add dropdown selector div to map view
+view.ui.add("optionsDiv", "top-left");
 });
