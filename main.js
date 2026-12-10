@@ -150,6 +150,16 @@ require([
     return uniqueValues;
   }
 
+  // query the districts in a region and populate the side panel
+  function updateListForRegion(region) {
+    const regionQuery = new Query({
+      where: "pa_region = '" + region + "'",
+      outFields: ["*"],
+      returnGeometry: true
+    });
+
+  return districtLyr.queryFeatures(regionQuery).then(updateSidePanel);
+}
   // Add the unique values to the region select element. This will allow the user to filter districts by region.
   function addToSelect(values) {
     values.sort();
@@ -157,6 +167,7 @@ require([
       var option = document.createElement("option");
       option.text = value;
       regionSelect.add(option);
+      return updateListForRegion(regionSelect.value);
     });
 
     return setDistrictsDefinitionExpression(regionSelect.value);
@@ -187,6 +198,7 @@ require([
   
   //function to display query results in side panel list
   function updateSidePanel(results) {
+    graphics = [];
     const fragment = document.createDocumentFragment();
 
     results.features.forEach(function (district, index) {
@@ -240,16 +252,8 @@ require([
 
     //update definition expression on districts layer
     setDistrictsDefinitionExpression(region);
-
-    //redefine query expression
-    var expression = "pa_region = '" + region + "'";
-
-    // create query object from expression text
-    const regionQuery = new Query({
-      where: expression,
-      outFields: ["*"],
-      returnGeometry: true
-    });
+    return updateListForRegion(region);
+ }
 
     //return districts in the region and update side panel
     return districtLyr.queryFeatures(regionQuery).then(updateSidePanel);
