@@ -1,1 +1,1 @@
-screenshot.png is a static capture of the initial state of the app, which displays the EU Referendum Election Results (2016) for the London District.
+screenshot.png is a static capture of the initial state of the app, which displays the EU Referendum Election Results (2016) for the East Midlands District.
