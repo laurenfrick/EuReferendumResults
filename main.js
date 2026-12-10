@@ -151,113 +151,114 @@ require([
   }
   
   // query the districts in a region and populate the side panel
-function updateListForRegion(region) {
-  const regionQuery = new Query({
-    where: "pa_region = '" + region + "'",
-    outFields: ["*"],
-    returnGeometry: true
-  });
+  function updateListForRegion(region) {
+    const regionQuery = new Query({
+      where: "pa_region = '" + region + "'",
+      outFields: ["*"],
+      returnGeometry: true
+    });
 
-  return districtLyr.queryFeatures(regionQuery).then(updateSidePanel);
-}
+    return districtLyr.queryFeatures(regionQuery).then(updateSidePanel);
+  }
 
-// set the definition expression on the districts layer to reflect the selection of the user
-function setDistrictsDefinitionExpression(newValue) {
-  districtLyr.definitionExpression = "pa_region = '" + newValue + "'";
+  // set the definition expression on the districts layer to reflect the selection of the user
+  function setDistrictsDefinitionExpression(newValue) {
+    districtLyr.definitionExpression = "pa_region = '" + newValue + "'";
 
-  return queryForDistrictGeometries();
-}
+    return queryForDistrictGeometries();
+  }
 
-// Get all the geometries of the districts layer the createQuery() method creates a query object that respects the definitionExpression of the layer
-function queryForDistrictGeometries() {
-  var districtQuery = districtLyr.createQuery();
+  // Get all the geometries of the districts layer the createQuery() method creates a query object that respects the definitionExpression of the layer
+  function queryForDistrictGeometries() {
+    var districtQuery = districtLyr.createQuery();
 
-  return districtLyr.queryFeatures(districtQuery).then(function (response) {
-    var districtGeometries = response.features.map(function (feature) {
-      return feature.geometry;
-      });
-      view.goTo(districtGeometries);
-      return districtGeometries;
-  });
-}
-  
-// Add the unique values to the region select element. This will allow the user to filter districts by region.
-function addToSelect(values) {
-  values.sort();
-  values.forEach(function (value) {
-    var option = document.createElement("option");
-    option.text = value;
-    regionSelect.add(option);
-  }); 
-  
-  setDistrictsDefinitionExpression(regionSelect.value);
-  return updateListForRegion(regionSelect.value);
-}
-
-//create an empty array to hold graphics results
-var graphics = [];
-  
-//function to display query results in side panel list
-function updateSidePanel(results) {
-  const fragment = document.createDocumentFragment();
-
-  results.features.forEach(function (district, index) {
-    district.popupTemplate = template;
-      
-    //add query results to empty array
-    graphics.push(district);
-
-    const attributes = district.attributes;
-    const name =
-      attributes.votingAreaName +
-      " Result: " +
-      attributes.winningAnswerText;
-    const li = document.createElement("li");
-
-    li.classList.add("panel-result");
-    li.tabIndex = 0;
-    li.setAttribute("data-result-id", index);
-    li.textContent = name;
-
-    fragment.appendChild(li);
-  });
-
-  listNode.innerHTML = "";
-  listNode.appendChild(fragment);
-}
-
-//when user clicks on list, display popup for feature
-listNode.addEventListener("click", onListClickHandler);
-function onListClickHandler(event) {
-  const target = event.target;
-  const resultId = target.getAttribute("data-result-id");
-
-  const result = resultId && graphics && graphics[parseInt(resultId, 10)];
-
-  if (result) {
-    view.goTo(result.geometry.extent.expand(2));
-    view.popup.open({
-      features: [result],
-      location: result.geometry.centroid
+    return districtLyr.queryFeatures(districtQuery).then(function (response) {
+      var districtGeometries = response.features.map(function (feature) {
+        return feature.geometry;
+        });
+        view.goTo(districtGeometries);
+        return districtGeometries;
     });
   }
-}
+  
+  // Add the unique values to the region select element. This will allow the user to filter districts by region.
+  function addToSelect(values) {
+    values.sort();
+    values.forEach(function (value) {
+      var option = document.createElement("option");
+      option.text = value;
+      regionSelect.add(option);
+    }); 
+  
+    setDistrictsDefinitionExpression(regionSelect.value);
+    return updateListForRegion(regionSelect.value);
+  }
 
-function showDistricts(event) {
-  //if there is a popup open, close it
-  view.popup.close();
+  //create an empty array to hold graphics results
+  var graphics = [];
+  
+  //function to display query results in side panel list
+  function updateSidePanel(results) {
+    const fragment = document.createDocumentFragment();
 
-  // retrieve the region selected in the dropdown
-  const region = event.target.value;
+    results.features.forEach(function (district, index) {
+      district.popupTemplate = template;
+      
+      //add query results to empty array
+      graphics.push(district);
 
-  //update definition expression on districts layer
-  setDistrictsDefinitionExpression(region);
-  return updateListForRegion(region);
-}
+      const attributes = district.attributes;
+      const name =
+        attributes.votingAreaName +
+        " Result: " +
+        attributes.winningAnswerText;
+      const li = document.createElement("li");
 
-//when region is selected in dropdown, update district query and side panel
-regionSelect.addEventListener("change", showDistricts);
+      li.classList.add("panel-result");
+      li.tabIndex = 0;
+      li.setAttribute("data-result-id", index);
+      li.textContent = name;
 
-//add dropdown selector div to map view
-view.ui.add("optionsDiv", "top-left");
+      fragment.appendChild(li);
+    });
+
+    listNode.innerHTML = "";
+    listNode.appendChild(fragment);
+  }
+
+  //when user clicks on list, display popup for feature
+  listNode.addEventListener("click", onListClickHandler);
+  
+  function onListClickHandler(event) {
+    const target = event.target;
+    const resultId = target.getAttribute("data-result-id");
+
+    const result = resultId && graphics && graphics[parseInt(resultId, 10)];
+
+    if (result) {
+      view.goTo(result.geometry.extent.expand(2));
+      view.popup.open({
+        features: [result],
+        location: result.geometry.centroid
+      });
+    }
+  }
+
+  function showDistricts(event) {
+    //if there is a popup open, close it
+    view.popup.close();
+
+    // retrieve the region selected in the dropdown
+    const region = event.target.value;
+
+    //update definition expression on districts layer
+    setDistrictsDefinitionExpression(region);
+    return updateListForRegion(region);
+  }
+
+  //when region is selected in dropdown, update district query and side panel
+  regionSelect.addEventListener("change", showDistricts);
+
+  //add dropdown selector div to map view
+  view.ui.add("optionsDiv", "top-left");
 });
