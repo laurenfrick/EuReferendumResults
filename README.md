@@ -2,7 +2,7 @@
 
 An interactive web map of the 2016 UK EU Referendum ("Brexit") results by voting district. The user picks a region from a dropdown. The map filters to that region's districts and zooms to them, and a side panel lists each district's result. The map is symbolized by the percentage of votes to leave the EU.
 
-**Live map:** `https://laurenfrick.github.io/EuReferendumResults/`
+**Live map:** [https://laurenfrick.github.io/EuReferendumResults/](https://laurenfrick.github.io/EuReferendumResults/)
 
 - **Author:** Lauren Frick
 - **Context:** Coursework for the Penn State Geospatial Programming and Web Map Development Graduate Certificate
