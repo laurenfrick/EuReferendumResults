@@ -159,20 +159,8 @@ require([
     });
 
   return districtLyr.queryFeatures(regionQuery).then(updateSidePanel);
-}
-  // Add the unique values to the region select element. This will allow the user to filter districts by region.
-  function addToSelect(values) {
-    values.sort();
-    values.forEach(function (value) {
-      var option = document.createElement("option");
-      option.text = value;
-      regionSelect.add(option);
-      return updateListForRegion(regionSelect.value);
-    });
-
-    return setDistrictsDefinitionExpression(regionSelect.value);
   }
-
+  
   // set the definition expression on the districts layer to reflect the selection of the user
   function setDistrictsDefinitionExpression(newValue) {
     districtLyr.definitionExpression = "pa_region = '" + newValue + "'";
@@ -192,7 +180,21 @@ require([
       return districtGeometries;
     });
   }
+  
+  // Add the unique values to the region select element. This will allow the user to filter districts by region.
+  function addToSelect(values) {
+    values.sort();
+    values.forEach(function (value) {
+      var option = document.createElement("option");
+      option.text = value;
+      regionSelect.add(option);
+      return updateListForRegion(regionSelect.value);
+    });
 
+    setDistrictsDefinitionExpression(regionSelect.value);
+    return updateListForRegion(regionSelect.value);
+  }
+  
   //create an empty array to hold graphics results
     var graphics = [];
   
@@ -254,10 +256,6 @@ require([
     setDistrictsDefinitionExpression(region);
     return updateListForRegion(region);
  }
-
-    //return districts in the region and update side panel
-    return districtLyr.queryFeatures(regionQuery).then(updateSidePanel);
-  }
 
   //when region is selected in dropdown, update district query and side panel
   regionSelect.addEventListener("change", showDistricts);
